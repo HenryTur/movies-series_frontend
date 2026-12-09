@@ -1,0 +1,10 @@
+{
+  "description": "Selaa ja suodata elokuvia ja sarjoja, hallitse katselulistaasi sekä arvostele katsomiasi teoksia yhdessä selkeässä katalogissa.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
