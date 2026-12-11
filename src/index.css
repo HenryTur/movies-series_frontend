@@ -141,3 +141,14 @@
 @media (max-width: 390px) {
   .title-grid { gap:11px; }.poster-wrap { height:225px; }.card-copy h3 { font-size:17px; }.catalog-tools { margin-bottom:35px; }
 }
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.pagination span {
+  opacity: 0.7;
+}

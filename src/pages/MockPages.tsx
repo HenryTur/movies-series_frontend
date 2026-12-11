@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Badge, Button, EmptyState, Field, Icon, Poster, Select, Stars } from "../components/ui";
 
 type Status = "Suunniteltu" | "Katselen" | "Katsottu";
@@ -11,25 +10,6 @@ const titles = [
   { id: 4, name: "Meren muisti", year: 2024, type: "Sarja", rating: 4.8, reviews: 211, pos: "100% 100%" },
 ];
 
-function TitleCard({ item, open }: { item: typeof titles[number]; open: () => void }) {
-  return <article className="title-card" onClick={open} tabIndex={0}>
-    <div className="poster-wrap"><Poster pos={item.pos} /><Badge tone={item.type === "Sarja" ? "teal" : "default"}>{item.type}</Badge><button className="save" aria-label="Tallenna katselulistalle"><Icon name="bookmark" size={18} /></button></div>
-    <div className="card-copy"><p>{item.year}</p><h3>{item.name}</h3><div className="rating-row"><Stars small value={item.rating} /><span>{item.reviews} arviota</span></div></div>
-  </article>;
-}
-
-export function CatalogPage() {
-  const navigate = useNavigate();
-  const openTitle = () => navigate("/title");
-  const addTitle = () => navigate("/add");
-  return <main className="page catalog-page">
-    <div className="hero-heading"><div><span className="eyebrow">Suositut juuri nyt</span><h1>Hyvät tarinat<br /><i>jäävät mieleen.</i></h1></div><p>Tutki elokuvia ja sarjoja, löydä uusia suosikkeja ja jaa oma arviosi.</p></div>
-    <div className="catalog-tools"><label className="search"><Icon name="search" /><input placeholder="Hae nimellä..." /></label><Select><option>Kaikki tyypit</option><option>Elokuva</option><option>Sarja</option></Select><Select><option>Kaikki lajityypit</option><option>Draama</option><option>Jännitys</option><option>Dokumentti</option></Select><Button icon="plus" onClick={addTitle}>Lisää teos</Button></div>
-    <div className="section-title"><div><h2>Katalogi</h2><span>24 teosta</span></div><button>Uusimmat ensin <Icon name="chevron" size={14} /></button></div>
-    <div className="title-grid">{titles.map((t) => <TitleCard item={t} key={t.id} open={openTitle} />)}</div>
-    <section className="skeleton-section"><div className="section-title"><h2>Lataustila</h2></div><div className="title-grid skeleton-grid">{[1,2,3,4].map((n) => <div className="skeleton-card" key={n}><i /><b /><span /></div>)}</div></section>
-  </main>;
-}
 
 function Episode({ number, title, time }: { number: string; title: string; time: string }) {
   return <div className="episode"><span>{number}</span><div><b>{title}</b><small>{time}</small></div><button aria-label="Avaa jakso"><Icon name="arrow" /></button></div>;

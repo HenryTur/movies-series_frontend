@@ -1,8 +1,9 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { RequireAuth } from "./components/RequireAuth";
+import { CatalogPage } from "./pages/CatalogPage";
 import { LoginPage } from "./pages/LoginPage";
-import { AddPage, CatalogPage, TitlePage, WatchlistPage } from "./pages/MockPages";
+import { AddPage, TitlePage, WatchlistPage } from "./pages/MockPages";
 
 export default function App() {
   return (
@@ -10,7 +11,7 @@ export default function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route element={<Layout />}>
         <Route index element={<CatalogPage />} />
-        <Route path="title" element={<TitlePage />} />
+        <Route path="titles/:id" element={<TitlePage />} />
         <Route element={<RequireAuth />}>
           <Route path="add" element={<AddPage />} />
           <Route path="watchlist" element={<WatchlistPage />} />
