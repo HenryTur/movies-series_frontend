@@ -88,3 +88,8 @@ export interface ReviewRequest {
   rating: number;
   comment: string | null;
 }
+
+export interface AddCastRequest {
+  actorId: number;
+  characterName: string;
+}

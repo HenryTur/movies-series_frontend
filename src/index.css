@@ -215,3 +215,17 @@
 .watch-title a:hover {
   text-decoration: underline;
 }
+
+.cast-remove {
+  margin-left: auto;
+  background: none;
+  border: 0;
+  padding: 4px;
+  color: inherit;
+  opacity: 0.55;
+  cursor: pointer;
+}
+
+.cast-remove:hover {
+  opacity: 1;
+}

@@ -12,6 +12,7 @@ import { EpisodeForm } from "../components/EpisodeForm";
 import { ReviewForm } from "../components/ReviewForm";
 import { ReviewItem } from "../components/ReviewItem";
 import { Badge, Button, EmptyState, Icon, Poster, Select, Stars } from "../components/ui";
+import { CastSection } from "../components/CastSection";
 
 type LoadState =
   | { status: "loading" }
@@ -20,8 +21,7 @@ type LoadState =
 
 type Confirm = { kind: "title" } | { kind: "review"; id: number };
 
-const initials = (name: string) =>
-  name.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase();
+
 
 export function TitlePage() {
   const { id } = useParams();
@@ -229,21 +229,12 @@ export function TitlePage() {
             </div>
           )}
 
-          <section>
-            <div className="section-title"><h2>Näyttelijät</h2></div>
-            {title.cast.length === 0 ? (
-              <p>Näyttelijöitä ei ole vielä lisätty.</p>
-            ) : (
-              <div className="cast-list">
-                {title.cast.map((c) => (
-                  <div className="cast" key={c.actorId}>
-                    <span>{initials(c.actorName)}</span>
-                    <div><b>{c.actorName}</b><small>{c.characterName}</small></div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
+          <CastSection
+            titleId={title.id}
+            cast={title.cast}
+            canManage={canManage}
+            onChanged={() => load(false)}
+          />
 
           {isSeries && (
             <section>
