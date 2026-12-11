@@ -76,3 +76,15 @@ export interface TitleRequest {
   runtimeMinutes: number | null;
   genreIds: number[];
 }
+
+export interface EpisodeRequest {
+  seasonNumber: number;
+  episodeNumber: number;
+  name: string;
+  runtimeMinutes: number;
+}
+
+export interface ReviewRequest {
+  rating: number;
+  comment: string | null;
+}

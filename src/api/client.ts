@@ -85,3 +85,7 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
 
   throw new ApiError(response.status, messageFromProblem(response.status, problem));
 }
+
+export function errorMessage(err: unknown): string {
+  return err instanceof ApiError ? err.message : "Tapahtui odottamaton virhe. Yritä uudelleen.";
+}

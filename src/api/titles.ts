@@ -1,5 +1,5 @@
 import { api } from "./client";
-import type { GenreDto, PagedResult, TitleListItem } from "./types";
+import type { EpisodeDto, EpisodeRequest, GenreDto, PagedResult, TitleDetail, TitleListItem } from "./types";
 
 export interface TitleFilters {
   search: string;
@@ -22,4 +22,16 @@ export function getTitles(filters: TitleFilters): Promise<PagedResult<TitleListI
 
 export function getGenres(): Promise<GenreDto[]> {
   return api<GenreDto[]>("/api/genres");
+}
+
+export function getTitle(id: number): Promise<TitleDetail> {
+  return api<TitleDetail>(`/api/titles/${id}`);
+}
+
+export function addEpisode(titleId: number, body: EpisodeRequest): Promise<EpisodeDto> {
+  return api<EpisodeDto>(`/api/titles/${titleId}/episodes`, { method: "POST", body });
+}
+
+export function deleteTitle(id: number): Promise<void> {
+  return api<void>(`/api/titles/${id}`, { method: "DELETE" });
 }

@@ -3,7 +3,8 @@ import { Layout } from "./components/Layout";
 import { RequireAuth } from "./components/RequireAuth";
 import { CatalogPage } from "./pages/CatalogPage";
 import { LoginPage } from "./pages/LoginPage";
-import { AddPage, TitlePage, WatchlistPage } from "./pages/MockPages";
+import { TitlePage } from "./pages/TitlePage";
+import { AddPage, WatchlistPage } from "./pages/MockPages";
 
 export default function App() {
   return (
