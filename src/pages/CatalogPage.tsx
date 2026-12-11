@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { ApiError } from "../api/client";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { errorMessage } from "../api/client";
 import { typeLabels } from "../api/mappings";
 import { getGenres, getTitles } from "../api/titles";
-import type { GenreDto, PagedResult, TitleListItem, TitleType } from "../api/types";
+import type { GenreDto, PagedResult, TitleListItem, TitleType, WatchlistItemDto } from "../api/types";
+import { addToWatchlist, getWatchlist, removeFromWatchlist } from "../api/watchlist";
 import { useAuth } from "../auth/AuthContext";
 import { TitleCard } from "../components/TitleCard";
 import { Button, EmptyState, Icon, Select } from "../components/ui";
@@ -18,10 +19,10 @@ type LoadState =
 
 export function CatalogPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
 
-  // Suodattimet luetaan osoitteesta ja tarkistetaan, ettei roskaa päädy API-kutsuun
   const urlSearch = params.get("q") ?? "";
   const rawType = params.get("type");
   const type: TitleType | "" = rawType === "Movie" || rawType === "Series" ? rawType : "";
@@ -34,6 +35,11 @@ export function CatalogPage() {
   const [genres, setGenres] = useState<GenreDto[]>([]);
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [reloadKey, setReloadKey] = useState(0);
+
+  // Käyttäjän katselulista (titleId -> merkintä) kirjanmerkkipainikkeita varten
+  const [watchMap, setWatchMap] = useState<Map<number, WatchlistItemDto>>(new Map());
+  const [savingIds, setSavingIds] = useState<Set<number>>(new Set());
+  const [actionError, setActionError] = useState<string | null>(null);
 
   function updateParams(changes: Record<string, string>, replace = false) {
     setParams((prev) => {
@@ -51,40 +57,77 @@ export function CatalogPage() {
     setParams({}, { replace: true });
   }
 
-  // Haku siirtyy osoitteeseen vasta kirjoitustauon jälkeen
   useEffect(() => {
     if (debouncedSearch !== urlSearch) updateParams({ q: debouncedSearch, page: "" }, true);
   }, [debouncedSearch]);
 
-  // Lajityypit haetaan kerran
   useEffect(() => {
     getGenres().then(setGenres).catch(() => { /* suodatin toimii ilman lajityyppejä */ });
   }, []);
 
-  // Teokset haetaan aina, kun suodattimet tai sivu muuttuvat
   useEffect(() => {
     let cancelled = false;
     setState({ status: "loading" });
 
     getTitles({ search: urlSearch, type, genreId, page, pageSize: PAGE_SIZE })
       .then((data) => { if (!cancelled) setState({ status: "ok", data }); })
-      .catch((err) => {
-        if (cancelled) return;
-        setState({
-          status: "error",
-          message: err instanceof ApiError ? err.message : "Tapahtui odottamaton virhe. Yritä uudelleen.",
-        });
-      });
+      .catch((err) => { if (!cancelled) setState({ status: "error", message: errorMessage(err) }); });
 
     return () => { cancelled = true; };
   }, [urlSearch, type, genreId, page, reloadKey]);
 
-  // Jos sivunumero on yli viimeisen sivun (esim. suodatin supisti tuloksia), palataan ensimmäiselle
   useEffect(() => {
     if (state.status === "ok" && state.data.items.length === 0 && state.data.totalCount > 0 && page > 1) {
       updateParams({ page: "" }, true);
     }
   }, [state]);
+
+  // Katselulista haetaan kirjautuneelle käyttäjälle
+  useEffect(() => {
+    let cancelled = false;
+    setWatchMap(new Map());
+
+    if (!user) return;
+
+    getWatchlist()
+      .then((items) => { if (!cancelled) setWatchMap(new Map(items.map((i) => [i.titleId, i]))); })
+      .catch(() => { /* kirjanmerkit näkyvät tallentamattomina */ });
+
+    return () => { cancelled = true; };
+  }, [user?.userId]);
+
+  async function toggleSave(titleId: number) {
+    if (!user) {
+      navigate("/login", { state: { from: location.pathname + location.search } });
+      return;
+    }
+    if (savingIds.has(titleId)) return;
+
+    setSavingIds((prev) => new Set(prev).add(titleId));
+    setActionError(null);
+    try {
+      const existing = watchMap.get(titleId);
+      if (existing) {
+        await removeFromWatchlist(existing.id);
+        setWatchMap((prev) => {
+          const next = new Map(prev);
+          next.delete(titleId);
+          return next;
+        });
+      } else {
+        const created = await addToWatchlist(titleId);
+        setWatchMap((prev) => new Map(prev).set(titleId, created));
+      }
+    } catch (err) {
+      setActionError(errorMessage(err));
+    } finally {
+      setSavingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(titleId);
+        return next;
+      });
+    }
+  }
 
   const hasFilters = urlSearch !== "" || type !== "" || genreId !== "";
 
@@ -115,6 +158,13 @@ export function CatalogPage() {
         {user && <Button icon="plus" onClick={() => navigate("/add")}>Lisää teos</Button>}
       </div>
 
+      {actionError && (
+        <div className="banner warning" role="alert">
+          <div><b>{actionError}</b></div>
+          <Button kind="ghost" onClick={() => setActionError(null)}>Sulje</Button>
+        </div>
+      )}
+
       <div className="section-title">
         <div>
           <h2>Katalogi</h2>
@@ -142,7 +192,15 @@ export function CatalogPage() {
       {state.status === "ok" && state.data.items.length > 0 && (
         <>
           <div className="title-grid">
-            {state.data.items.map((item) => <TitleCard item={item} key={item.id} />)}
+            {state.data.items.map((item) => (
+              <TitleCard
+                item={item}
+                key={item.id}
+                saved={watchMap.has(item.id)}
+                saving={savingIds.has(item.id)}
+                onToggleSave={() => void toggleSave(item.id)}
+              />
+            ))}
           </div>
 
           {state.data.totalCount > PAGE_SIZE && (

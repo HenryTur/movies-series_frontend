@@ -5,8 +5,8 @@ import { AddTitlePage } from "./pages/AddTitlePage";
 import { CatalogPage } from "./pages/CatalogPage";
 import { EditTitlePage } from "./pages/EditTitlePage";
 import { LoginPage } from "./pages/LoginPage";
-import { WatchlistPage } from "./pages/MockPages";
 import { TitlePage } from "./pages/TitlePage";
+import { WatchlistPage } from "./pages/WatchlistPage";
 
 export default function App() {
   return (
