@@ -175,3 +175,30 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 12px;
 }
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.chip {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: none;
+  color: inherit;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.chip.on {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: currentColor;
+}
+
+.type-toggle button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}

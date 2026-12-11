@@ -374,8 +374,11 @@ export function TitlePage() {
             )}
           </div>
 
-          {canManage && (
-            <Button kind="danger" icon="trash" onClick={() => setConfirm({ kind: "title" })}>Poista teos</Button>
+        {canManage && (
+            <>
+              <Button kind="secondary" onClick={() => navigate(`/titles/${title.id}/edit`)}>Muokkaa teosta</Button>
+              <Button kind="danger" icon="trash" onClick={() => setConfirm({ kind: "title" })}>Poista teos</Button>
+            </>
           )}
         </aside>
       </div>
